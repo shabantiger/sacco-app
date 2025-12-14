@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MESUBRA SACCO Management System</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            transition: all 0.3s;
+        }
+        
+        .sidebar.collapsed {
+            width: 60px;
+        }
+        
+        .main-content {
+            transition: margin-left 0.3s;
+        }
+        
+        .modal {
+            display: none;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .loading.active {
+            display: flex;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600">
+        <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-university text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">MESUBRA SACCO</h1>
+                <p class="text-gray-600 mt-2">Management System</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                    <input type="text" id="loginUsername" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                    <input type="password" id="loginPassword" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div id="loginError" class="text-red-600 text-sm hidden"></div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </button>
+            </form>
+            
+            <p class="text-center text-gray-600 text-sm mt-6">
+                Default: admin / admin123
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar fixed left-0 top-0 h-screen w-64 bg-gray-900 text-white overflow-y-auto z-50">
+            <div class="p-6 border-b border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-university text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold sidebar-text">MESUBRA</h2>
+                            <p class="text-xs text-gray-400 sidebar-text">SACCO System</p>
+                        </div>
+                    </div>
+                    <button id="sidebarToggle" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="p-4">
+                <a href="#" data-tab="dashboard" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 bg-blue-600">
+                    <i class="fas fa-home w-6"></i>
+                    <span class="ml-3 sidebar-text">Dashboard</span>
+                </a>
+                
+                <a href="#" data-tab="members" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-users w-6"></i>
+                    <span class="ml-3 sidebar-text">Members</span>
+                </a>
+                
+                <a href="#" data-tab="loans" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-hand-holding-usd w-6"></i>
+                    <span class="ml-3 sidebar-text">Loans</span>
+                </a>
+                
+                <a href="#" data-tab="savings" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-piggy-bank w-6"></i>
+                    <span class="ml-3 sidebar-text">Savings</span>
+                </a>
+                
+                <a href="#" data-tab="welfare" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-heart w-6"></i>
+                    <span class="ml-3 sidebar-text">Welfare</span>
+                </a>
+                
+                <a href="#" data-tab="outflows" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-arrow-down w-6"></i>
+                    <span class="ml-3 sidebar-text">Net Outflows</span>
+                </a>
+                
+                <a href="#" data-tab="balance" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-balance-scale w-6"></i>
+                    <span class="ml-3 sidebar-text">Balance</span>
+                </a>
+                
+                <a href="#" data-tab="reports" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-gray-800">
+                    <i class="fas fa-chart-bar w-6"></i>
+                    <span class="ml-3 sidebar-text">Reports</span>
+                </a>
+                
+                <div class="border-t border-gray-700 my-4"></div>
+                
+                <a href="#" id="logoutBtn" class="nav-link flex items-center px-4 py-3 rounded-lg mb-2 hover:bg-red-600">
+                    <i class="fas fa-sign-out-alt w-6"></i>
+                    <span class="ml-3 sidebar-text">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="mainContent" class="main-content ml-64 min-h-screen">
+            
+            <!-- Top Bar -->
+            <div class="bg-white shadow-md p-4 sticky top-0 z-40">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800" id="pageTitle">Dashboard</h1>
+                        <p class="text-sm text-gray-600" id="pageSubtitle">Welcome back!</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p class="text-sm font-semibold text-gray-800" id="userName">Administrator</p>
+                            <p class="text-xs text-gray-600">Admin</p>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content Container -->
+            <div class="p-6">
+                
+                <!-- Dashboard Tab -->
+                <div id="dashboardTab" class="tab-content active">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Savings</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="dashTotalSavings">UGX 0.00</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-piggy-bank text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Active Loans</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="dashActiveLoans">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-hand-holding-usd text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Active Members</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="dashActiveMembers">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-users text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Net Balance</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="dashNetBalance">UGX 0.00</p>
+                                </div>
+                                <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-balance-scale text-orange-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Recent Transactions</h3>
+                            <div id="recentTransactions" class="space-y-3">
+                                <p class="text-gray-600 text-sm">Loading...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Overdue Loans</h3>
+                            <div id="overdueLoans" class="space-y-3">
+                                <p class="text-gray-600 text-sm">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Members Tab -->
+                <div id="membersTab" class="tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-800">Members Management</h2>
+                            <button id="addMemberBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                <i class="fas fa-plus mr-2"></i>Add Member
+                            </button>
+                        </div>
+                        
+                        <!-- Search -->
+                        <div class="mb-4">
+                            <input type="text" id="memberSearch" placeholder="Search members..."
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <!-- Members Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stage Name</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Savings</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="membersTableBody" class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td colspan="6" class="px-4 py-8 text-center text-gray-600">Loading members...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div id="membersPagination" class="mt-4 flex justify-between items-center">
+                            <p class="text-sm text-gray-600">Showing <span id="membersCount">0</span> members</p>
+                            <div class="flex space-x-2">
+                                <button id="membersPrev" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Previous</button>
+                                <button id="membersNext" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loans Tab -->
+                <div id="loansTab" class="tab-content">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <!-- Loan Calculator -->
+                        <div class="lg:col-span-1 bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Loan Calculator</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Principal</label>
+                                    <input type="number" id="calcPrincipal" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Interest Rate (%)</label>
+                                    <input type="number" id="calcRate" value="12" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Term (months)</label>
+                                    <input type="number" id="calcTerm" value="12" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <button id="calculateBtn" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
+                                    Calculate
+                                </button>
+                                <div id="calcResults" class="mt-4 p-4 bg-gray-50 rounded-lg hidden">
+                                    <p class="text-sm text-gray-600 mb-2">Monthly Payment: <span id="calcMonthly" class="font-bold"></span></p>
+                                    <p class="text-sm text-gray-600 mb-2">Total Payable: <span id="calcTotal" class="font-bold"></span></p>
+                                    <p class="text-sm text-gray-600">Total Interest: <span id="calcInterest" class="font-bold"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Loans List -->
+                        <div class="lg:col-span-2 bg-white rounded-lg shadow-md p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-bold text-gray-800">Active Loans</h3>
+                                <button id="createLoanBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-plus mr-2"></i>New Loan
+                                </button>
+                            </div>
+                            <div id="loansTableContainer" class="overflow-x-auto">
+                                <p class="text-gray-600 text-sm">Loading loans...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Tabs (Savings, Welfare, Outflows, Balance, Reports) -->
+                <!-- Will be implemented similar to above -->
+                
+                <div id="savingsTab" class="tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Savings Management</h2>
+                        <p class="text-gray-600">Savings management interface</p>
+                    </div>
+                </div>
+                
+                <div id="welfareTab" class="tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Welfare Management</h2>
+                        <p class="text-gray-600">Welfare management interface</p>
+                    </div>
+                </div>
+                
+                <div id="outflowsTab" class="tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Net Outflows</h2>
+                        <p class="text-gray-600">Net outflows management interface</p>
+                    </div>
+                </div>
+                
+                <div id="balanceTab" class="tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Balance Tracking</h2>
+                        <p class="text-gray-600">Balance tracking interface</p>
+                    </div>
+                </div>
+                
+                <div id="reportsTab" class="tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Reports</h2>
+                        <p class="text-gray-600">Reports generation interface</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 flex items-center space-x-4">
+            <div class="spinner w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+            <span class="text-gray-800 font-semibold">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Include app.js -->
+    <script src="app.js"></script>
+</body>
+</html>
